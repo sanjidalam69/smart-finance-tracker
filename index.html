@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Finance Tracker</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (via CDN for local viewing without build step) -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Embedded CSS to avoid CORS issues on local file:// execution -->
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+            --color-brand-bg: #09090b; /* Zinc 950 */
+            --color-brand-surface: #18181b; /* Zinc 900 */
+            --color-brand-border: #27272a; /* Zinc 800 */
+            --color-brand-muted: #a1a1aa; /* Zinc 400 */
+            --color-brand-primary: #6366f1; /* Indigo 500 */
+            --color-brand-secondary: #ec4899; /* Pink 500 */
+        }
+
+        @layer base {
+            body {
+                @apply bg-brand-bg text-gray-100 antialiased selection:bg-brand-primary/30 selection:text-white;
+            }
+        }
+
+        @layer components {
+            .glass-panel {
+                @apply bg-white/[0.02] border border-white/[0.05] rounded-[24px] shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] backdrop-blur-2xl relative overflow-hidden;
+            }
+            
+            .glass-panel::before {
+                content: '';
+                @apply absolute inset-0 bg-gradient-to-br from-white/[0.04] to-transparent opacity-0 transition-opacity duration-500 pointer-events-none;
+            }
+
+            .glass-panel:hover::before {
+                @apply opacity-100;
+            }
+
+            .glass-panel-hover {
+                @apply transition-all duration-300 hover:border-white/[0.1] hover:-translate-y-1 hover:shadow-[0_12px_40px_0_rgba(99,102,241,0.15)];
+            }
+
+            .mesh-gradient-card {
+                background-color: #0f0c29;
+                background-image: 
+                    radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                    radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                    radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+                background-size: 200% 200%;
+                animation: gradientMove 15s ease infinite;
+                @apply relative border border-white/10 rounded-[24px] shadow-2xl overflow-hidden;
+            }
+            
+            .mesh-gradient-card::after {
+                content: '';
+                @apply absolute inset-0 bg-white/[0.01] pointer-events-none;
+            }
+
+            @keyframes gradientMove {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+
+            .nav-rail-item {
+                @apply text-brand-muted hover:text-white text-[10px] font-extrabold uppercase tracking-[0.2em] transition-all cursor-pointer py-4 text-center opacity-40 hover:opacity-100;
+                writing-mode: vertical-rl;
+                transform: rotate(180deg);
+            }
+
+            .nav-rail-item.active {
+                @apply text-white opacity-100;
+                border-right: 2px solid var(--color-brand-primary);
+            }
+
+            .nav-mobile-item {
+                @apply px-5 py-3 text-brand-muted text-[10px] font-extrabold uppercase tracking-[0.2em] transition-all whitespace-nowrap border-b-2 border-transparent opacity-40 hover:opacity-100;
+            }
+
+            .nav-mobile-item.active {
+                @apply text-white opacity-100;
+                border-color: var(--color-brand-primary);
+            }
+
+            .no-scrollbar::-webkit-scrollbar {
+                display: none;
+            }
+            .no-scrollbar {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 4px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                @apply bg-transparent;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+            }
+
+            .input-premium {
+                @apply bg-black/40 border border-white/10 rounded-[16px] px-4 py-3.5 text-sm text-white placeholder-brand-muted focus:outline-none focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/50 transition-all duration-300 w-full;
+            }
+
+            .btn-premium {
+                @apply relative overflow-hidden bg-white text-black font-bold py-4 px-6 rounded-[16px] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)];
+            }
+            .btn-premium::after {
+                content: '';
+                @apply absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-transparent -translate-x-full transition-transform duration-700;
+            }
+            .btn-premium:hover::after {
+                @apply translate-x-full;
+            }
+            
+            .btn-edit {
+                @apply relative overflow-hidden bg-brand-primary text-white font-bold py-4 px-6 rounded-[16px] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-[0_0_20px_rgba(99,102,241,0.3)] hover:shadow-[0_0_30px_rgba(99,102,241,0.5)];
+            }
+
+            .icon-glow-emerald {
+                @apply drop-shadow-[0_0_12px_rgba(16,185,129,0.6)];
+            }
+            .icon-glow-rose {
+                @apply drop-shadow-[0_0_12px_rgba(244,63,94,0.6)];
+            }
+        }
+
+        /* Global scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            @apply bg-brand-bg;
+        }
+        ::-webkit-scrollbar-thumb {
+            @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="selection:bg-indigo-500/30 overflow-x-hidden">
+    <!-- Main Layout Container -->
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar Month Rail (Desktop) -->
+        <aside class="w-20 flex-shrink-0 bg-transparent border-r border-white/5 hidden md:flex flex-col py-8 z-50 sticky top-0 h-screen">
+            <div class="space-y-2 overflow-y-auto custom-scrollbar pt-20">
+                <div class="nav-rail-item" data-month="0">Jan</div>
+                <div class="nav-rail-item" data-month="1">Feb</div>
+                <div class="nav-rail-item" data-month="2">Mar</div>
+                <div class="nav-rail-item" data-month="3">Apr</div>
+                <div class="nav-rail-item" data-month="4">May</div>
+                <div class="nav-rail-item" data-month="5">Jun</div>
+                <div class="nav-rail-item" data-month="6">Jul</div>
+                <div class="nav-rail-item" data-month="7">Aug</div>
+                <div class="nav-rail-item" data-month="8">Sep</div>
+                <div class="nav-rail-item" data-month="9">Oct</div>
+                <div class="nav-rail-item" data-month="10">Nov</div>
+                <div class="nav-rail-item" data-month="11">Dec</div>
+            </div>
+        </aside>
+
+        <!-- Mobile Month Rail (Horizontal) -->
+        <nav class="md:hidden bg-brand-bg/90 backdrop-blur-xl border-b border-white/5 sticky top-[72px] z-30 flex overflow-x-auto py-2 px-4 no-scrollbar">
+            <div class="flex gap-2">
+                <button class="nav-mobile-item" data-month="0">Jan</button>
+                <button class="nav-mobile-item" data-month="1">Feb</button>
+                <button class="nav-mobile-item" data-month="2">Mar</button>
+                <button class="nav-mobile-item" data-month="3">Apr</button>
+                <button class="nav-mobile-item" data-month="4">May</button>
+                <button class="nav-mobile-item" data-month="5">Jun</button>
+                <button class="nav-mobile-item" data-month="6">Jul</button>
+                <button class="nav-mobile-item active" data-month="7">Aug</button>
+                <button class="nav-mobile-item" data-month="8">Sep</button>
+                <button class="nav-mobile-item" data-month="9">Oct</button>
+                <button class="nav-mobile-item" data-month="10">Nov</button>
+                <button class="nav-mobile-item" data-month="11">Dec</button>
+            </div>
+        </nav>
+
+        <!-- Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="h-[72px] flex items-center justify-between px-6 sm:px-10 bg-transparent sticky top-0 z-40 backdrop-blur-xl border-b border-white/5">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.4)]">
+                        <i class="fas fa-infinity text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-lg font-bold tracking-tight text-white truncate">Smart Finance <span class="text-white/50 font-medium">Tracker</span></h1>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full bg-brand-surface flex items-center justify-center shadow-lg shadow-white/10 cursor-pointer border-2 border-transparent hover:border-indigo-500 transition-all overflow-hidden">
+                            <img src="./profile.png?v=3" alt="Profile" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <main class="p-6 sm:p-10 pb-24 max-w-[1600px] mx-auto w-full animate-fade-in-up overflow-x-hidden">
+                <!-- Top Bento Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Available Balance -->
+                    <div class="sm:col-span-1 lg:col-span-1 mesh-gradient-card p-8 flex flex-col justify-between min-h-[200px] relative z-10">
+                        <span class="text-white/60 text-[10px] font-extrabold uppercase tracking-widest">Available Balance</span>
+                        <div class="space-y-2 mt-4 relative z-10">
+                            <h2 class="text-4xl md:text-5xl font-extrabold text-white tracking-tighter drop-shadow-lg" id="current-balance">৳0.00</h2>
+                            <div class="flex items-center gap-2 bg-white/10 w-fit px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-md mt-4">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <p class="text-white/80 text-[10px] font-semibold uppercase tracking-wider">Live Sync</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Income Summary -->
+                    <div class="glass-panel glass-panel-hover p-6 flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <span class="text-brand-muted text-[10px] font-extrabold uppercase tracking-widest">Total Income</span>
+                            <div class="w-10 h-10 bg-emerald-500/10 rounded-full flex items-center justify-center border border-emerald-500/20">
+                                <i class="fas fa-arrow-trend-up text-emerald-400 text-sm icon-glow-emerald"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1 mt-4 relative z-10">
+                            <h2 class="text-3xl font-extrabold text-white tracking-tight" id="total-income">৳0.00</h2>
+                            <div class="h-10 w-full opacity-30 mt-2">
+                                <svg viewBox="0 0 100 20" class="w-full h-full"><path d="M0 15 Q 25 15, 50 15 T 100 15" stroke="#34d399" fill="transparent" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Spendings -->
+                    <div class="glass-panel glass-panel-hover p-6">
+                        <span class="text-brand-muted text-[10px] font-extrabold uppercase tracking-widest block mb-5">Top Spending</span>
+                        <div id="top-spending-mini" class="space-y-5 relative z-10">
+                            <!-- Injected by JS -->
+                            <div class="flex items-center justify-between opacity-30">
+                                <span class="text-xs font-semibold">No data</span>
+                                <span class="text-xs">৳0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Goal Progress -->
+                    <div class="glass-panel glass-panel-hover p-6 flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-indigo-400 text-[10px] font-extrabold uppercase tracking-widest bg-indigo-500/10 px-2 py-1 rounded-md border border-indigo-500/20" id="goal-percent">0%</span>
+                                <p class="text-sm font-bold text-white mt-3">Budget Goal</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-brand-muted" id="goal-values">৳0 / ৳0</span>
+                        </div>
+                        <div class="w-full bg-black/40 h-2 rounded-full mt-6 overflow-hidden border border-white/5 relative z-10">
+                            <div id="goal-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full w-[0%] rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(99,102,241,0.6)]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Bento Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                    <!-- Net Worth -->
+                    <div class="glass-panel glass-panel-hover p-6 flex flex-col justify-center min-h-[140px]">
+                        <span class="text-brand-muted text-[10px] font-extrabold uppercase tracking-widest block mb-2">Total Net Worth</span>
+                        <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 tracking-tighter" id="net-worth">৳0.00</h2>
+                    </div>
+
+                    <!-- Expenses Summary -->
+                    <div class="glass-panel glass-panel-hover p-6 flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <span class="text-brand-muted text-[10px] font-extrabold uppercase tracking-widest">Total Expenses</span>
+                            <div class="w-10 h-10 bg-rose-500/10 rounded-full flex items-center justify-center border border-rose-500/20">
+                                <i class="fas fa-arrow-trend-down text-rose-400 text-sm icon-glow-rose"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1 mt-4 relative z-10">
+                            <h2 class="text-3xl font-extrabold text-white tracking-tight" id="total-expense">৳0.00</h2>
+                            <div class="h-10 w-full opacity-30 mt-2">
+                                <svg viewBox="0 0 100 20" class="w-full h-full"><path d="M0 5 Q 25 5, 50 15 T 100 5" stroke="#fb7185" fill="transparent" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Analysis Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Analysis & Visualization -->
+                    <div class="lg:col-span-8 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Assets Allocation -->
+                            <div class="glass-panel p-6">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.15em] text-white mb-6 flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> Allocation
+                                </h3>
+                                <div class="h-64 mt-4 relative z-10">
+                                    <canvas id="expenseChart"></canvas>
+                                </div>
+                            </div>
+                            <!-- Monthly Tracking -->
+                            <div class="glass-panel p-6 flex flex-col">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.15em] text-white mb-6 flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div> Cash Flow
+                                </h3>
+                                <div class="space-y-6 mt-4 flex-1 flex flex-col justify-between relative z-10">
+                                    <div class="flex justify-between items-end border-b border-white/5 pb-6">
+                                        <div class="space-y-2">
+                                            <p class="text-brand-muted text-[10px] font-bold uppercase tracking-widest">Inflow</p>
+                                            <p class="text-2xl font-extrabold text-emerald-400" id="month-income">৳0.00</p>
+                                        </div>
+                                        <div class="space-y-2 text-right">
+                                            <p class="text-brand-muted text-[10px] font-bold uppercase tracking-widest">Outflow</p>
+                                            <p class="text-2xl font-extrabold text-rose-400" id="month-expense">৳0.00</p>
+                                        </div>
+                                    </div>
+                                    <div class="h-32 opacity-50 relative overflow-hidden rounded-xl bg-black/20 border border-white/5">
+                                        <!-- Decorative Chart -->
+                                        <svg viewBox="0 0 400 100" preserveAspectRatio="none" class="w-full h-full absolute inset-0">
+                                            <path d="M0,80 L50,60 L100,70 L150,30 L200,50 L250,20 L300,40 L350,10 L400,30" stroke="url(#roseGradient)" fill="none" stroke-width="3" stroke-linecap="round"/>
+                                            <path d="M0,90 L50,85 L100,95 L150,75 L200,80 L250,65 L300,70 L350,55 L400,60" stroke="url(#emeraldGradient)" fill="none" stroke-width="3" stroke-linecap="round"/>
+                                            <defs>
+                                                <linearGradient id="roseGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                    <stop offset="0%" stop-color="#fb7185" />
+                                                    <stop offset="100%" stop-color="#be123c" />
+                                                </linearGradient>
+                                                <linearGradient id="emeraldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                    <stop offset="0%" stop-color="#34d399" />
+                                                    <stop offset="100%" stop-color="#047857" />
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Transaction History List -->
+                        <div class="glass-panel flex flex-col h-[600px]">
+                            <div class="p-6 border-b border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/[0.01]">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-[0.15em] text-white flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-white"></div> Ledger
+                                </h3>
+                                <div class="flex gap-3 w-full sm:w-auto">
+                                    <div class="relative flex-1 sm:w-64">
+                                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted text-xs"></i>
+                                        <input type="text" id="search" placeholder="Search transactions..." class="pl-10 p-3 text-xs bg-black/40 border border-white/10 rounded-xl text-white outline-none w-full placeholder:text-brand-muted focus:border-brand-primary/50 transition-colors">
+                                    </div>
+                                    <select id="filter" class="p-3 text-xs bg-black/40 border border-white/10 rounded-xl text-white outline-none focus:border-brand-primary/50 appearance-none px-6">
+                                        <option value="all">All</option>
+                                        <option value="income">Income</option>
+                                        <option value="expense">Expense</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="overflow-y-auto flex-1 custom-scrollbar p-2">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="sticky top-0 z-10 bg-brand-surface/90 backdrop-blur-md rounded-lg">
+                                        <tr>
+                                            <th class="px-4 py-4 text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.15em] whitespace-nowrap">Date</th>
+                                            <th class="px-4 py-4 text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.15em]">Details</th>
+                                            <th class="px-4 py-4 text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.15em] text-right">Amount</th>
+                                            <th class="px-4 py-4 text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.15em] text-center w-20">Act</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transaction-list" class="divide-y divide-white/5 relative z-0">
+                                        <!-- Injected -->
+                                    </tbody>
+                                </table>
+                                <div id="no-data" class="hidden p-12 text-center text-brand-muted flex flex-col items-center justify-center">
+                                    <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 border border-white/10">
+                                        <i class="fas fa-receipt text-2xl text-white/20"></i>
+                                    </div>
+                                    <p class="text-sm font-semibold text-white/50">No records found</p>
+                                    <p class="text-xs mt-1 opacity-50">Try adjusting your search or filters.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Add Transaction Sticky Form -->
+                    <div class="lg:col-span-4 lg:sticky lg:top-28 h-fit">
+                        <div class="glass-panel p-8">
+                            <div class="flex items-center gap-3 mb-8">
+                                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10">
+                                    <i class="fas fa-plus text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">New Entry</h3>
+                                    <p class="text-[10px] font-medium text-brand-muted uppercase tracking-widest mt-0.5">Record a transaction</p>
+                                </div>
+                            </div>
+                            <form id="transaction-form" class="space-y-5 relative z-10">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.1em] mb-2 pl-1">Type</label>
+                                        <select id="type" class="input-premium appearance-none" required>
+                                            <option value="income" class="bg-brand-surface">Income</option>
+                                            <option value="expense" class="bg-brand-surface" selected>Expense</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.1em] mb-2 pl-1">Category</label>
+                                        <select id="category" class="input-premium appearance-none" required>
+                                            <!-- Options injected by JS based on Type -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.1em] mb-2 pl-1">Title</label>
+                                    <input type="text" id="text" placeholder="e.g., Grocery Shopping" class="input-premium" required>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.1em] mb-2 pl-1">Amount (৳)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 font-bold">৳</span>
+                                        <input type="number" step="0.01" id="amount" placeholder="0.00" class="input-premium pl-8 font-bold text-lg" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-brand-muted uppercase tracking-[0.1em] mb-2 pl-1">Date</label>
+                                    <input type="date" id="date" class="input-premium [color-scheme:dark]" required>
+                                </div>
+                                <button type="submit" class="btn-premium w-full mt-6" id="submit-btn">
+                                    Add Transaction
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Main Script -->
+    <script src="./src/script.js"></script>
+</body>
+</html>
